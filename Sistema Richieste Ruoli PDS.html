@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema Richieste Ruoli - Polizia di Stato</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ps-blue: #003087;
+            --ps-blue-dark: #001f5f;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+            --green-500: #22c55e;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e6eaff 100%);
+            color: var(--gray-900);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--ps-blue) 0%, var(--ps-blue-dark) 100%);
+            color: white;
+            padding: 0.9rem 1.8rem;
+            box-shadow: 0 4px 16px rgba(0,31,95,0.35);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-ps {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: white;
+            border: 2px solid rgba(255,255,255,0.4);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-ps img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-title {
+            text-align: center;
+        }
+
+        .header-title h1 {
+            font-size: 1.4rem;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .header-title .subtitle {
+            font-size: 0.78rem;
+            opacity: 0.88;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .creator-text {
+            text-align: right;
+            font-size: 0.82rem;
+            line-height: 1.25;
+        }
+
+        .creator-text .handle { font-weight: 600; }
+        .creator-text .tag { opacity: 0.9; font-weight: 500; }
+
+        .logo-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: white;
+            border: 2px solid rgba(255,255,255,0.35);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .logo-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        /* ... il resto dello stile (section, input, cards, toast, ecc.) rimane invariato ... */
+        .section { background: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 2rem; overflow: hidden; }
+        .section-header { background: linear-gradient(135deg, #f8f9ff, white); padding: 1.25rem 2rem; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 1rem; }
+        .section-icon { width: 52px; height: 52px; background: var(--ps-blue); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+        .section-title h2 { font-size: 1.4rem; margin: 0; }
+        .section-title p { color: var(--gray-600); margin-top: 0.3rem; font-size: 0.95rem; }
+        .section-body { padding: 2rem; }
+        input[type="text"] { width: 100%; padding: 1rem; border: 2px solid #d1d5db; border-radius: 10px; font-size: 1rem; transition: all 0.2s; }
+        input[type="text"]:focus { outline: none; border-color: var(--ps-blue); box-shadow: 0 0 0 3px rgba(0,48,135,0.15); }
+        .hint { margin-top: 0.6rem; color: var(--gray-500); font-size: 0.85rem; }
+        .outputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1.5rem; margin-top: 1.5rem; }
+        .output-card { background: #f8f9ff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.4rem; transition: all 0.2s; }
+        .output-card:hover { border-color: var(--ps-blue); transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,48,135,0.12); }
+        .output-title { font-weight: 700; color: var(--ps-blue-dark); margin-bottom: 1rem; font-size: 1.1rem; }
+        .preview { background: white; border: 1px solid #e5e7eb; border-radius: 8px; padding: 1.1rem; font-family: monospace; font-size: 0.92rem; white-space: pre-wrap; min-height: 220px; line-height: 1.55; }
+        button { margin-top: 1rem; width: 100%; padding: 0.9rem; background: var(--ps-blue); color: white; border: none; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        button:hover:not(:disabled) { background: var(--ps-blue-dark); transform: translateY(-1px); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 1000; max-width: 400px; }
+        .toast { background: white; border-radius: 12px; padding: 1rem 1.3rem; margin-bottom: 0.8rem; box-shadow: 0 8px 30px rgba(0,0,0,0.15); border-left: 5px solid; }
+        .toast.success { border-left-color: var(--green-500); }
+        .toast.error   { border-left-color: #ef4444; }
+    </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<header class="app-header">
+    <div class="header-content">
+        <div class="logo-ps">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/0/0b/Stemma_della_Polizia_di_Stato.svg" alt="Logo Polizia di Stato">
+        </div>
+        <div class="header-title">
+            <h1>SISTEMA RICHIESTE RUOLI</h1>
+            <div class="subtitle">Polizia di Stato</div>
+        </div>
+    </div>
+
+    <div class="header-right">
+        <div class="creator-text">
+            By <span class="handle">@Damy_97</span><br>
+            <span class="tag">#D.Scofield</span>
+        </div>
+        <div class="logo-circle">
+            <img src="https://i.imgur.com/7rWaY0R.png" alt="Stark & Scofield Logo">
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">ID</div>
+            <div class="section-title">
+                <h2>Inserisci ID Discord</h2>
+                <p>Incolla l'ID numerico dell'utente (18 cifre)</p>
+            </div>
+        </div>
+        <div class="section-body">
+            <input type="text" id="discordId" placeholder="Es: 123456789012345678" maxlength="18" />
+            <div class="hint">ℹ Deve essere un ID numerico di 18 cifre</div>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">📋</div>
+            <div class="section-title">
+                <h2>Messaggi Generati</h2>
+                <p>Copia e incolla nei canali appropriati</p>
+            </div>
+        </div>
+        <div class="section-body">
+            <div class="outputs-grid">
+
+                <div class="output-card">
+                    <div class="output-title">Richiesta Ruoli Principale</div>
+                    <div class="preview" id="mainRolesPreview">Inserisci un ID Discord valido per generare i messaggi</div>
+                    <button id="copyMainBtn" disabled>Copia Messaggio</button>
+                </div>
+
+                <div class="output-card">
+                    <div class="output-title">Richiesta Ruoli Fazioni</div>
+                    <div class="preview" id="factionRolesPreview">Inserisci un ID Discord valido per generare i messaggi</div>
+                    <button id="copyFactionBtn" disabled>Copia Messaggio</button>
+                </div>
+
+                <div class="output-card">
+                    <div class="output-title">Messaggio di Benvenuto</div>
+                    <div class="preview" id="welcomePreview">Inserisci un ID Discord valido per generare i messaggi</div>
+                    <button id="copyWelcomeBtn" disabled>Copia Messaggio</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// Il JavaScript rimane invariato (generazione messaggi, copia, toast, validazione ID)
+const elements = {
+    discordId: document.getElementById('discordId'),
+    mainPreview: document.getElementById('mainRolesPreview'),
+    factionPreview: document.getElementById('factionRolesPreview'),
+    welcomePreview: document.getElementById('welcomePreview'),
+    copyMain: document.getElementById('copyMainBtn'),
+    copyFaction: document.getElementById('copyFactionBtn'),
+    copyWelcome: document.getElementById('copyWelcomeBtn')
+};
+
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    document.getElementById('toastContainer').appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+function updatePreviews() {
+    const id = elements.discordId.value.trim();
+    const valid = id.length === 18 && /^\d+$/.test(id);
+    const mention = valid ? `<@${id}>` : '<@ID_DA_INSERIRE>';
+
+    elements.mainPreview.textContent = valid 
+        ? `richiedo ruoli <@&793853901140131840> e <@&809531137813774337> a ${mention} grazie`
+        : "Inserisci un ID Discord valido (18 cifre) per generare il messaggio";
+
+    elements.factionPreview.textContent = valid 
+        ? `Richiedo ruoli PDS e <@&961236293885513758> + FDO A ${mention} grazie`
+        : "Inserisci un ID Discord valido (18 cifre) per generare il messaggio";
+
+    elements.welcomePreview.textContent = valid 
+        ? `<@&961236712871297054>
+DIAMO IL BENVENUTO AL NUOVO <@&961236293885513758> ${mention}
+
+Le ricordiamo di leggere il ⁠<#991248465554317422>, le **DIRETTIVE DELLA PROCURA** e la **Guida della Polizia di Stato**, Inoltre è necessario cambiare il suo ⁠<#991248640767180881> ed effettuare il prima possibile l’ingresso nella ⁠<#1092476873021345922>
+
+**__GUIDA INIZIALE__**
+- 1. Richiedere l'inserimento nella Gerarchia tramite questo [Link](https://forms.gle/Vxyh5uid1pKDFjM79)
+- 2. Effettuare l'ingresso nella scuola <@1092475755746828318>, tramite questo canale ⁠<#1092476873021345922>, compilando modulo presente nei messaggi attaccati nel canale precedente citato
+- 3. Leggere ATTENTAMENTE il ⁠<#991248465554317422> e le DIRETTIVE della procura
+
+Per qualsiasi dubbio o informazione, chieda al suo responsabile o ad un <@&992000985381740544> / <@&1063132285752332338> .`
+        : "Inserisci un ID Discord valido (18 cifre) per generare il messaggio";
+
+    const canCopy = valid;
+    elements.copyMain.disabled = !canCopy;
+    elements.copyFaction.disabled = !canCopy;
+    elements.copyWelcome.disabled = !canCopy;
+
+    if (id && !valid) {
+        showToast('ID non valido • Deve essere di 18 cifre numeriche', 'error');
+    }
+}
+
+function copyToClipboard(text, name) {
+    navigator.clipboard.writeText(text).then(() => {
+        showToast(`Messaggio "${name}" copiato!`, 'success');
+    }).catch(() => {
+        showToast('Impossibile copiare il testo', 'error');
+    });
+}
+
+elements.discordId.addEventListener('input', updatePreviews);
+
+elements.copyMain.addEventListener('click', () => copyToClipboard(elements.mainPreview.textContent, 'Principale'));
+elements.copyFaction.addEventListener('click', () => copyToClipboard(elements.factionPreview.textContent, 'Fazioni'));
+elements.copyWelcome.addEventListener('click', () => copyToClipboard(elements.welcomePreview.textContent, 'Benvenuto'));
+
+updatePreviews();
+</script>
+</body>
+</html>
