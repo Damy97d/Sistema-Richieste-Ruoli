@@ -116,7 +116,6 @@
 
         .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
 
-        /* ... il resto dello stile (section, input, cards, toast, ecc.) rimane invariato ... */
         .section { background: white; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); margin-bottom: 2rem; overflow: hidden; }
         .section-header { background: linear-gradient(135deg, #f8f9ff, white); padding: 1.25rem 2rem; border-bottom: 2px solid #e5e7eb; display: flex; align-items: center; gap: 1rem; }
         .section-icon { width: 52px; height: 52px; background: var(--ps-blue); color: white; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
@@ -206,6 +205,18 @@
                 </div>
 
                 <div class="output-card">
+                    <div class="output-title">Richiesta rimozione ruoli Principale</div>
+                    <div class="preview" id="removeMainPreview">Inserisci un ID Discord valido per generare i messaggi</div>
+                    <button id="copyRemoveMainBtn" disabled>Copia Messaggio</button>
+                </div>
+
+                <div class="output-card">
+                    <div class="output-title">Richiesta rimozione ruoli Fazioni</div>
+                    <div class="preview" id="removeFactionPreview">Inserisci un ID Discord valido per generare i messaggi</div>
+                    <button id="copyRemoveFactionBtn" disabled>Copia Messaggio</button>
+                </div>
+
+                <div class="output-card">
                     <div class="output-title">Messaggio di Benvenuto</div>
                     <div class="preview" id="welcomePreview">Inserisci un ID Discord valido per generare i messaggi</div>
                     <button id="copyWelcomeBtn" disabled>Copia Messaggio</button>
@@ -218,14 +229,17 @@
 </div>
 
 <script>
-// Il JavaScript rimane invariato (generazione messaggi, copia, toast, validazione ID)
 const elements = {
     discordId: document.getElementById('discordId'),
     mainPreview: document.getElementById('mainRolesPreview'),
     factionPreview: document.getElementById('factionRolesPreview'),
+    removeMainPreview: document.getElementById('removeMainPreview'),
+    removeFactionPreview: document.getElementById('removeFactionPreview'),
     welcomePreview: document.getElementById('welcomePreview'),
     copyMain: document.getElementById('copyMainBtn'),
     copyFaction: document.getElementById('copyFactionBtn'),
+    copyRemoveMain: document.getElementById('copyRemoveMainBtn'),
+    copyRemoveFaction: document.getElementById('copyRemoveFactionBtn'),
     copyWelcome: document.getElementById('copyWelcomeBtn')
 };
 
@@ -250,6 +264,14 @@ function updatePreviews() {
         ? `Richiedo ruoli PDS e <@&961236293885513758> + FDO A ${mention} grazie`
         : "Inserisci un ID Discord valido (18 cifre) per generare il messaggio";
 
+    elements.removeMainPreview.textContent = valid 
+        ? `Richiedo rimozione ruoli <@&793853901140131840> a ${mention} grazie`
+        : "Inserisci un ID Discord valido (18 cifre) per generare il messaggio";
+
+    elements.removeFactionPreview.textContent = valid 
+        ? `Richiedo rimozione ruoli PDS e FDO A ${mention} grazie`
+        : "Inserisci un ID Discord valido (18 cifre) per generare il messaggio";
+
     elements.welcomePreview.textContent = valid 
         ? `<@&961236712871297054>
 DIAMO IL BENVENUTO AL NUOVO <@&961236293885513758> ${mention}
@@ -267,6 +289,8 @@ Per qualsiasi dubbio o informazione, chieda al suo responsabile o ad un <@&99200
     const canCopy = valid;
     elements.copyMain.disabled = !canCopy;
     elements.copyFaction.disabled = !canCopy;
+    elements.copyRemoveMain.disabled = !canCopy;
+    elements.copyRemoveFaction.disabled = !canCopy;
     elements.copyWelcome.disabled = !canCopy;
 
     if (id && !valid) {
@@ -286,6 +310,8 @@ elements.discordId.addEventListener('input', updatePreviews);
 
 elements.copyMain.addEventListener('click', () => copyToClipboard(elements.mainPreview.textContent, 'Principale'));
 elements.copyFaction.addEventListener('click', () => copyToClipboard(elements.factionPreview.textContent, 'Fazioni'));
+elements.copyRemoveMain.addEventListener('click', () => copyToClipboard(elements.removeMainPreview.textContent, 'Rimozione Principale'));
+elements.copyRemoveFaction.addEventListener('click', () => copyToClipboard(elements.removeFactionPreview.textContent, 'Rimozione Fazioni'));
 elements.copyWelcome.addEventListener('click', () => copyToClipboard(elements.welcomePreview.textContent, 'Benvenuto'));
 
 updatePreviews();
